@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ultimate To-Do App</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #1f1c2c, #928dab);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #fff;
+      transition: background 0.5s ease, color 0.3s ease;
+    }
+
+    .container {
+      width: 420px;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+      animation: fadeIn 0.8s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 28px;
+      font-weight: 600;
+      margin-bottom: 15px;
+    }
+
+    #quote {
+      text-align: center;
+      font-size: 14px;
+      opacity: 0.9;
+      margin-bottom: 25px;
+      font-style: italic;
+    }
+
+    .theme-toggle {
+      position: absolute;
+      top: 20px;
+      right: 25px;
+      background: rgba(255,255,255,0.2);
+      border: none;
+      color: #fff;
+      font-size: 18px;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      cursor: pointer;
+      transition: transform 0.3s ease;
+    }
+
+    .theme-toggle:hover {
+      transform: scale(1.1);
+    }
+
+    .progress-container {
+      width: 100%;
+      height: 8px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 10px;
+      margin-bottom: 15px;
+      overflow: hidden;
+    }
+
+    #progressBar {
+      height: 8px;
+      width: 0%;
+      background: linear-gradient(90deg, #ff6a00, #ee0979);
+      border-radius: 10px;
+      transition: width 0.4s ease;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 25px;
+    }
+
+    input, button {
+      border: none;
+      outline: none;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 15px;
+      transition: all 0.3s ease;
+    }
+
+    input[type="text"], input[type="datetime-local"] {
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+    }
+
+    input::placeholder { color: #ddd; }
+
+    button.add-btn {
+      background: linear-gradient(90deg, #ff6a00, #ee0979);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(255, 107, 0, 0.3);
+    }
+
+    button.add-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 6px 20px rgba(255, 107, 0, 0.4);
+    }
+
+    ul { list-style: none; margin-top: 10px; }
+
+    li {
+      background: rgba(255,255,255,0.15);
+      margin-bottom: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      animation: fadeIn 0.3s ease;
+      transition: transform 0.2s ease;
+    }
+
+    li:hover { transform: scale(1.02); }
+
+    .task-text {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .task-text span {
+      font-size: 13px;
+      opacity: 0.8;
+    }
+
+    .completed { text-decoration: line-through; opacity: 0.6; }
+
+    .task-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .task-actions button {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #fff;
+      padding: 6px;
+      font-size: 16px;
+      transition: 0.3s;
+    }
+
+    .task-actions button:hover { transform: scale(1.2); }
+
+    footer {
+      text-align: center;
+      font-size: 12px;
+      opacity: 0.8;
+      margin-top: 20px;
+    }
+
+    .empty-state {
+      text-align: center;
+      opacity: 0.7;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+
+    /* Light Mode */
+    .light-mode {
+      background: linear-gradient(135deg, #f8f9fa, #dfe6e9);
+      color: #333;
+    }
+
+    .light-mode .container {
+      background: rgba(255,255,255,0.7);
+      color: #333;
+    }
+
+    .light-mode input[type="text"],
+    .light-mode input[type="datetime-local"] {
+      background: rgba(0,0,0,0.05);
+      color: #333;
+    }
+
+    .light-mode button.add-btn {
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      box-shadow: 0 4px 10px rgba(102,126,234,0.3);
+    }
+  </style>
+</head>
+<body>
+  <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+
+  <div class="container">
+    <h1>📝 Ultimate To-Do List</h1>
+    <p id="quote"></p>
+
+    <div class="progress-container">
+      <div id="progressBar"></div>
+    </div>
+
+    <div class="input-group">
+      <input type="text" id="taskInput" placeholder="Add a new task..." />
+      <input type="datetime-local" id="taskDate" />
+      <button class="add-btn" onclick="addTask()">Add Task</button>
+    </div>
+
+    <ul id="taskList"></ul>
+    <p class="empty-state" id="emptyState">No tasks yet. Add something amazing ✨</p>
+
+    <footer>© 2025 SkillCraft Internship</footer>
+  </div>
+
+  <script>
+    let tasks = JSON.parse(localStorage.getItem('ultimateTasks')) || [];
+    const quotes = [
+      "Push yourself, because no one else is going to do it for you.",
+      "Success is the sum of small efforts repeated daily.",
+      "Dream big, work hard, stay focused.",
+      "Don’t watch the clock; do what it does — keep going.",
+      "The secret of getting ahead is getting started."
+    ];
+    document.getElementById('quote').innerText = quotes[Math.floor(Math.random() * quotes.length)];
+
+    function renderTasks() {
+      const list = document.getElementById('taskList');
+      const empty = document.getElementById('emptyState');
+      list.innerHTML = '';
+
+      if (tasks.length === 0) {
+        empty.style.display = 'block';
+      } else {
+        empty.style.display = 'none';
+      }
+
+      tasks.forEach((task, index) => {
+        const li = document.createElement('li');
+        if (task.completed) li.classList.add('completed');
+        li.innerHTML = `
+          <div class="task-text">
+            <div>${task.text}</div>
+            ${task.date ? `<span>📅 ${new Date(task.date).toLocaleString()}</span>` : ''}
+          </div>
+          <div class="task-actions">
+            <button title="Done" onclick="toggleComplete(${index})">✅</button>
+            <button title="Edit" onclick="editTask(${index})">✏️</button>
+            <button title="Delete" onclick="deleteTask(${index})">🗑️</button>
+          </div>
+        `;
+        list.appendChild(li);
+      });
+
+      localStorage.setItem('ultimateTasks', JSON.stringify(tasks));
+      updateProgress();
+    }
+
+    function addTask() {
+      const text = document.getElementById('taskInput').value.trim();
+      const date = document.getElementById('taskDate').value;
+      if (!text) return alert('Please enter a task');
+      tasks.push({ text, date, completed: false });
+      document.getElementById('taskInput').value = '';
+      document.getElementById('taskDate').value = '';
+      renderTasks();
+    }
+
+    function toggleComplete(i) {
+      tasks[i].completed = !tasks[i].completed;
+      renderTasks();
+    }
+
+    function editTask(i) {
+      const newText = prompt('Edit your task:', tasks[i].text);
+      if (newText !== null && newText.trim() !== '') {
+        tasks[i].text = newText.trim();
+        renderTasks();
+      }
+    }
+
+    function deleteTask(i) {
+      if (confirm('Delete this task?')) {
+        tasks.splice(i, 1);
+        renderTasks();
+      }
+    }
+
+    function updateProgress() {
+      const total = tasks.length;
+      const done = tasks.filter(t => t.completed).length;
+      const percent = total ? (done / total) * 100 : 0;
+      document.getElementById('progressBar').style.width = percent + '%';
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle('light-mode');
+      const icon = document.querySelector('.theme-toggle');
+      icon.textContent = document.body.classList.contains('light-mode') ? '🌞' : '🌙';
+    }
+
+    renderTasks();
+  </script>
+</body>
+</html>
